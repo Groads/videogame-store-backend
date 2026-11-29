@@ -1,9 +1,11 @@
 package com.tecnm.merida.videogame_store_backend.domain;
 
 import jakarta.validation.constraints.*;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public class Client {
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Integer clientId;
 
     @NotBlank(message = "First name is required")

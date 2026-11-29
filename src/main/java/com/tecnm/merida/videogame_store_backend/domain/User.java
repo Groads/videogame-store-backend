@@ -1,5 +1,6 @@
 package com.tecnm.merida.videogame_store_backend.domain;
 
+
 public class User {
 
     private Integer userId;

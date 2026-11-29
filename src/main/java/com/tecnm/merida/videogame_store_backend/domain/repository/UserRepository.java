@@ -15,4 +15,6 @@ public interface UserRepository {
     Optional<User> getByUsername(String username);
 
     boolean existsByUsername(String username);
+
+    User save(User user, String passwordHash);
 }

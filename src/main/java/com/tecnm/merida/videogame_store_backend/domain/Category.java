@@ -3,9 +3,11 @@ package com.tecnm.merida.videogame_store_backend.domain;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public class Category {
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Integer categoryId;
 
     @NotBlank(message = "Category name is required")

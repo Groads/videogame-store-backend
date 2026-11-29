@@ -8,7 +8,10 @@ import com.tecnm.merida.videogame_store_backend.persistence.entity.Usuario;
 import com.tecnm.merida.videogame_store_backend.persistence.mapper.UserMapper;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -51,6 +54,47 @@ public class UsuarioRepository implements UserRepository {
     @Override
     public boolean existsByUsername(String username) {
 
-        return usuarioCrudRepository.existsByUsername(username);
+        return usuarioCrudRepository.existsByUsername(
+                username
+        );
+    }
+
+    @Override
+    @Transactional
+    public User save(User user, String passwordHash) {
+
+        Usuario usuario;
+
+        if (user.getUserId() == null) {
+
+            usuario = new Usuario();
+
+            usuario.setUsername(user.getUsername());
+
+        } else {
+
+            usuario = usuarioCrudRepository
+                    .findById(user.getUserId())
+                    .orElseThrow(() ->
+                            new ResponseStatusException(
+                                    HttpStatus.NOT_FOUND,
+                                    "User not found"
+                            )
+                    );
+        }
+
+        usuario.setNombre(user.getName());
+        usuario.setRol(user.getRole());
+        usuario.setEstado(user.getActive());
+
+        if (passwordHash != null) {
+
+            usuario.setContrasena(passwordHash);
+        }
+
+        Usuario savedUser =
+                usuarioCrudRepository.save(usuario);
+
+        return mapper.toUser(savedUser);
     }
 }

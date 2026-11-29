@@ -7,18 +7,27 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public class Sale {
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Integer saleId;
 
     @NotNull(message = "Client ID is required")
     @Positive(message = "Client ID must be positive")
     private Integer clientId;
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Integer userId;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime date;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal total;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean active = true;
 
     @Valid

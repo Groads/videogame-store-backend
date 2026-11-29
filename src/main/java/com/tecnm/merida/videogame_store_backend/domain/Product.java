@@ -2,9 +2,11 @@ package com.tecnm.merida.videogame_store_backend.domain;
 
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public class Product {
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Integer productId;
 
     @NotNull(message = "Category ID is required")
