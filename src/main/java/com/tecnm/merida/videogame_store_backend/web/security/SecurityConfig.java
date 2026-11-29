@@ -5,13 +5,12 @@ import com.tecnm.merida.videogame_store_backend.domain.service.VideogameUserDeta
 import com.tecnm.merida.videogame_store_backend.web.security.filter.JwtFilter;
 
 import jakarta.servlet.DispatcherType;
-import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
@@ -36,12 +35,14 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtUtil jwtUtil,
-            VideogameUserDetailsService userDetailsService)
+            VideogameUserDetailsService userDetailsService,
+            SecurityErrorWriter securityErrorWriter)
             throws Exception {
 
         JwtFilter jwtFilter = new JwtFilter(
                 jwtUtil,
-                userDetailsService
+                userDetailsService,
+                securityErrorWriter
         );
 
         http
@@ -138,47 +139,27 @@ public class SecurityConfig {
                         .anyRequest().denyAll()
                 )
 
+                // Standardized security errors
                 .exceptionHandling(exception -> exception
 
                         .authenticationEntryPoint(
-                                (request, response, e) -> {
-
-                                    response.setStatus(
-                                            HttpServletResponse
-                                                    .SC_UNAUTHORIZED
-                                    );
-
-                                    response.setHeader(
-                                            HttpHeaders.WWW_AUTHENTICATE,
-                                            "Bearer"
-                                    );
-
-                                    response.setContentType(
-                                            "application/json"
-                                    );
-
-                                    response.getWriter().write(
-                                            "{\"status\":401,\"error\":\"Unauthorized\"}"
-                                    );
-                                }
+                                (request, response, e) ->
+                                        securityErrorWriter.write(
+                                                request,
+                                                response,
+                                                HttpStatus.UNAUTHORIZED,
+                                                "Authentication required"
+                                        )
                         )
 
                         .accessDeniedHandler(
-                                (request, response, e) -> {
-
-                                    response.setStatus(
-                                            HttpServletResponse
-                                                    .SC_FORBIDDEN
-                                    );
-
-                                    response.setContentType(
-                                            "application/json"
-                                    );
-
-                                    response.getWriter().write(
-                                            "{\"status\":403,\"error\":\"Forbidden\"}"
-                                    );
-                                }
+                                (request, response, e) ->
+                                        securityErrorWriter.write(
+                                                request,
+                                                response,
+                                                HttpStatus.FORBIDDEN,
+                                                "Insufficient permissions"
+                                        )
                         )
                 )
 

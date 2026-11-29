@@ -25,6 +25,9 @@ import java.net.URI;
 import java.security.Principal;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 @RestController
 @RequestMapping("/users")
 @Tag(
@@ -60,8 +63,14 @@ public class UserController {
             @Parameter(description = "User identifier", example = "1")
             @PathVariable("id") int userId) {
 
-        return ResponseEntity.of(
+        return ResponseEntity.ok(
                 userService.getUser(userId)
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "User not found"
+                                )
+                        )
         );
     }
 
@@ -73,8 +82,14 @@ public class UserController {
             @Parameter(description = "Registered username", example = "admin")
             @PathVariable("username") String username) {
 
-        return ResponseEntity.of(
+        return ResponseEntity.ok(
                 userService.getByUsername(username)
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "User not found"
+                                )
+                        )
         );
     }
 
@@ -212,6 +227,9 @@ public class UserController {
             return ResponseEntity.noContent().build();
         }
 
-        return ResponseEntity.notFound().build();
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "User not found"
+        );
     }
 }

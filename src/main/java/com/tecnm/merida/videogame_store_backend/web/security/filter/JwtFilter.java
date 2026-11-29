@@ -2,6 +2,7 @@
 package com.tecnm.merida.videogame_store_backend.web.security.filter;
 
 import com.tecnm.merida.videogame_store_backend.web.security.JwtUtil;
+import com.tecnm.merida.videogame_store_backend.web.security.SecurityErrorWriter;
 
 import io.jsonwebtoken.JwtException;
 
@@ -11,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
@@ -28,13 +30,16 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
     private final UserDetailsService userDetailsService;
+    private final SecurityErrorWriter securityErrorWriter;
 
     public JwtFilter(
             JwtUtil jwtUtil,
-            UserDetailsService userDetailsService) {
+            UserDetailsService userDetailsService,
+            SecurityErrorWriter securityErrorWriter) {
 
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
+        this.securityErrorWriter = securityErrorWriter;
     }
 
     @Override
@@ -72,7 +77,7 @@ public class JwtFilter extends OncePerRequestFilter {
                     || !userDetails.isAccountNonExpired()
                     || !userDetails.isCredentialsNonExpired()) {
 
-                unauthorized(response);
+                unauthorized(request, response);
                 return;
             }
 
@@ -99,7 +104,7 @@ public class JwtFilter extends OncePerRequestFilter {
                  | IllegalArgumentException
                  | UsernameNotFoundException e) {
 
-            unauthorized(response);
+            unauthorized(request, response);
             return;
         }
 
@@ -107,23 +112,16 @@ public class JwtFilter extends OncePerRequestFilter {
     }
 
     private void unauthorized(
+            HttpServletRequest request,
             HttpServletResponse response) throws IOException {
 
         SecurityContextHolder.clearContext();
 
-        response.setStatus(
-                HttpServletResponse.SC_UNAUTHORIZED
-        );
-
-        response.setHeader(
-                HttpHeaders.WWW_AUTHENTICATE,
-                "Bearer"
-        );
-
-        response.setContentType("application/json");
-
-        response.getWriter().write(
-                "{\"status\":401,\"error\":\"Invalid or expired token\"}"
+        securityErrorWriter.write(
+                request,
+                response,
+                HttpStatus.UNAUTHORIZED,
+                "Invalid or expired token"
         );
     }
 }

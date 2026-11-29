@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
 
+import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/auth")
 @Tag(
@@ -90,9 +91,10 @@ public class AuthController {
         if (request.getPassword()
                 .getBytes(StandardCharsets.UTF_8).length > 72) {
 
-            return ResponseEntity.status(
-                    HttpStatus.UNAUTHORIZED
-            ).build();
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid credentials"
+            );
         }
 
         try {
@@ -116,9 +118,10 @@ public class AuthController {
         } catch (BadCredentialsException
                  | AccountStatusException e) {
 
-            return ResponseEntity.status(
-                    HttpStatus.UNAUTHORIZED
-            ).build();
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid credentials"
+            );
         }
     }
 }

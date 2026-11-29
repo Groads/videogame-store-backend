@@ -23,6 +23,9 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 @RestController
 @RequestMapping("/categories")
 @Tag(
@@ -55,9 +58,14 @@ public class CategoryController {
     public ResponseEntity<Category> getCategory(
             @Parameter(description = "Category identifier", example = "1")
             @PathVariable("id") int categoryId) {
-
-        return ResponseEntity.of(
+        return ResponseEntity.ok(
                 categoryService.getCategory(categoryId)
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Category not found"
+                                )
+                        )
         );
     }
 
@@ -153,6 +161,9 @@ public class CategoryController {
             return ResponseEntity.noContent().build();
         }
 
-        return ResponseEntity.notFound().build();
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Category not found"
+        );
     }
 }

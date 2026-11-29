@@ -24,6 +24,9 @@ import java.net.URI;
 import java.security.Principal;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 @RestController
 @RequestMapping("/sales")
 @Tag(
@@ -60,8 +63,14 @@ public class SaleController {
             @Parameter(description = "Sale identifier", example = "1")
             @PathVariable("id") int saleId) {
 
-        return ResponseEntity.of(
+        return ResponseEntity.ok(
                 saleService.getSale(saleId)
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Sale not found"
+                                )
+                        )
         );
     }
 

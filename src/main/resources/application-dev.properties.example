@@ -1,0 +1,32 @@
+
+# Copy to application-dev.properties and replace the placeholders locally.
+# Never commit application-dev.properties.
+
+server.port=8080
+server.servlet.context-path=/videogame/api
+server.address=127.0.0.1
+
+# PostgreSQL configuration
+spring.datasource.url=jdbc:postgresql://localhost:5432/videogame_store_db
+spring.datasource.username=postgres
+spring.datasource.password=REPLACE_WITH_LOCAL_DATABASE_PASSWORD
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# JPA and Hibernate
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.open-in-view=false
+
+# Swagger configuration
+springdoc.api-docs.enabled=true
+springdoc.swagger-ui.enabled=true
+springdoc.swagger-ui.path=/swagger-ui.html
+
+# Base64-encoded random 32-byte key (including any trailing =).
+jwt.secret=REPLACE_WITH_RANDOM_BASE64_KEY
+jwt.expiration=3600000
+
+# Fresh database only: uncomment and supply a private password (12+ chars,
+# max 72 UTF-8 bytes) to create admin. Remove after successful initialization.
+# app.dev.seed-password=REPLACE_WITH_NEW_ADMIN_PASSWORD

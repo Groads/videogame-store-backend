@@ -23,6 +23,9 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 @RestController
 @RequestMapping("/products")
 @Tag(
@@ -56,8 +59,14 @@ public class ProductController {
             @Parameter(description = "Product identifier", example = "1")
             @PathVariable("id") int productId) {
 
-        return ResponseEntity.of(
+        return ResponseEntity.ok(
                 productService.getProduct(productId)
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Product not found"
+                                )
+                        )
         );
     }
 
@@ -230,6 +239,9 @@ public class ProductController {
             return ResponseEntity.noContent().build();
         }
 
-        return ResponseEntity.notFound().build();
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Product not found"
+        );
     }
 }

@@ -23,6 +23,9 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 @RestController
 @RequestMapping("/clients")
 @Tag(
@@ -56,8 +59,14 @@ public class ClientController {
             @Parameter(description = "Client identifier", example = "1")
             @PathVariable("id") int clientId) {
 
-        return ResponseEntity.of(
+        return ResponseEntity.ok(
                 clientService.getClient(clientId)
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Client not found"
+                                )
+                        )
         );
     }
 
@@ -72,8 +81,14 @@ public class ClientController {
             )
             @RequestParam("email") String email) {
 
-        return ResponseEntity.of(
+        return ResponseEntity.ok(
                 clientService.getByEmail(email)
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Client not found"
+                                )
+                        )
         );
     }
 
@@ -173,6 +188,9 @@ public class ClientController {
             return ResponseEntity.noContent().build();
         }
 
-        return ResponseEntity.notFound().build();
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Client not found"
+        );
     }
 }
